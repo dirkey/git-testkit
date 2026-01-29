@@ -39,10 +39,10 @@ class GitPlaybookTest {
             assertFalse { File(git.repository.directory.parent, filename).exists() }
             createFile(filename)
             val file = File(git.repository.directory.parent, filename)
-            assertFalse(git.status().call().isClean)
+            assertChanged()
             assertTrue { file.exists() }
             commit("Initial Commit")
-            assertTrue(git.status().call().isClean)
+            assertClean()
             assertTrue { file.exists() }
         }
     }
@@ -54,14 +54,14 @@ class GitPlaybookTest {
             val file = File(git.repository.directory.parent, filename)
 
             // Initially, repo is clean and file does not exist
-            assertTrue(git.status().call().isClean)
+            assertClean()
             assertFalse { file.exists() }
 
             // Create a new file -> becomes untracked
             createFile(filename)
             assertTrue { file.exists() }
-            var status = git.status().call()
-            assertFalse(status.isClean)
+            var status = status()
+            assertChanged()
             assertTrue(status.untracked.contains(filename))
 
             // Stage the file

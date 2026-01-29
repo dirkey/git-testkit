@@ -2,7 +2,10 @@ package org.asado.junit.git
 
 import com.github.javafaker.Faker
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.api.Status
 import org.eclipse.jgit.lib.Ref
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import java.io.File
 
 class GitPlaybook(val git: Git) {
@@ -49,6 +52,12 @@ class GitPlaybook(val git: Git) {
 
     fun tagAnnotated(tagName: String, message: String = "Annotated Tag $tagName"): Ref =
         git.tag().setSigned(false).setName(tagName).setAnnotated(true).setMessage(message).call()
+
+    fun status() : Status = git.status().call()
+
+    fun assertClean() = assertTrue(status().isClean)
+
+    fun assertChanged() = assertFalse(status().isClean)
 }
 
 fun gitPlaybook(git: Git, init: GitPlaybook.() -> Unit): GitPlaybook {
